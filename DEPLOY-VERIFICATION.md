@@ -1,6 +1,6 @@
 # PaperHub OS 部署验证记录
 
-> 2026-12-14 更新：对外端口已从 8000 改为 **18475**（容器内仍为 8000），`docker-compose.yml`、`.env.example`、CI 与冒烟脚本已同步；旧的 8000 端口已关闭。
+> 2026-12-14 更新：对外端口已从 8000 改为 **18475**（容器内仍为 8000），`docker-compose.yml`、`.env.example`、CI 与冒烟脚本已同步；旧的 8000 端口已关闭。对应提交 `8f7af1b`，CI run `49267528216` success，GHCR 最新镜像 digest `sha256:add197817b49…`，服务器已拉取并以 `127.0.0.1:18475` 运行，smoke 5/5 通过。
 
 - 验证日期：2026-12-14
 - 部署包：`/home/ubuntu/data_sp/paperhub-os-deploy.tar.gz`
