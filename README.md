@@ -88,7 +88,7 @@ cd backend
   1. `backend-tests`：Python 3.12 安装依赖并运行 70 项 pytest
   2. `frontend-build`：Node 24 执行 `npm ci && npm run build`
   3. `integration-and-publish`：`docker compose build` → 启动 api/worker → 等待健康 → `scripts/smoke_test.sh` → 校验前端静态资源；`main` 分支通过后把镜像推送到 GHCR
-- 镜像：`ghcr.io/qinggua123/paperhub-os:latest` 与 `ghcr.io/qinggua123/paperhub-os:sha-<完整提交>`
+- 镜像：`ghcr.io/qinggua123/paperhub-os:latest` 与 `ghcr.io/qinggua123/paperhub-os:sha-<完整提交>`（已公开，服务器当前运行的就是 GHCR 镜像）
 - 服务器部署（拉取 GitHub Actions 构建的镜像）：
 
 ```bash

@@ -81,3 +81,48 @@ bash scripts/smoke_test.sh http://127.0.0.1:8000
 - `CONTACT_EMAIL` 未填写，Unpaywall 保持禁用；填写真实邮箱后可启用（需重建/重启容器）。
 - worker 没有业务日志输出，属当前实现状态；任务状态可通过 `/api/v1/tasks/{id}` 查询。
 - 归档原文件未修改；本次修复仅作用于解压后的 `paperhub-os/`（Dockerfile 与 docker-compose.yml）。
+
+## 8. GitHub 仓库、Actions 与 GHCR 部署验证
+
+- 仓库：<https://github.com/qinggua123/paperhub-os>
+- 提交：`beb97cc`（首次推送）；工作流：`.github/workflows/ci.yml`
+- 工作流运行：<https://github.com/qinggua123/paperhub-os/actions/runs/49266143549> — **success**
+
+### GitHub Actions 结果
+
+| Job | 结果 | 内容 |
+| --- | --- | --- |
+| `backend-tests` | success | Python 3.12 安装依赖，`pytest -q` 70 项通过 |
+| `frontend-build` | success | Node 24 `npm ci` + `npm run build` |
+| `integration-and-publish` | success | Compose 构建镜像 → 启动 api/worker → API 健康 → smoke 5/5 → 校验前端 JS 资源 → 推送 GHCR |
+
+说明：首次运行中 `Publish image to GHCR` 在创建新包时返回 `denied`（镜像层已上传、manifest 被拒）；在包已创建并关联仓库后重跑失败任务，发布成功。这是 GHCR 首次建包的传播行为，不是代码构建失败。
+
+发布产物：
+
+```text
+ghcr.io/qinggua123/paperhub-os:latest
+ghcr.io/qinggua123/paperhub-os:sha-beb97cca6ff6ff6542e210a3fb27d0ca4d5a3d80
+```
+
+包可见性为 public，匿名 pull 可用。
+
+### 服务器从 GHCR 拉取并运行
+
+```bash
+cd /root/zhou_sp/fuwei_sp1/paperhub-os
+docker compose pull
+docker compose up -d --no-build
+```
+
+- `paperhub-os-api-1`、`paperhub-os-worker-1` 均已切换为 `ghcr.io/qinggua123/paperhub-os:latest`
+- 两个容器镜像 ID 一致：`sha256:08d1c1c3d8f7301ba2cfe4925b43b0ee9afe3d0224f6ca2f7847fec77bb7c951`
+- RepoDigest：`ghcr.io/qinggua123/paperhub-os@sha256:08d1c1c3d8f7301ba2cfe4925b43b0ee9afe3d0224f6ca2f7847fec77bb7c951`
+- 拉取重部署后：
+  - `smoke_test.sh` 5/5 PASS
+  - 论文库 22 篇、任务 1 为 `done`、`/api/v1/files/1` 200（2,215,244 字节 PDF），数据卷保持
+  - api 内存约 68.6 MiB / 512 MiB（13.4%），worker 约 51.5 MiB / 1024 MiB（5.0%）
+
+### 关于 GitHub Pages
+
+本项目是 FastAPI + SQLite + 常驻 Worker 的有状态服务，GitHub Pages 只能托管静态文件，无法运行后端与下载任务，因此没有使用 Pages。GitHub 侧承担源码托管、CI 测试验证（后端单测、前端构建、Compose 集成冒烟）以及 GHCR 镜像构建发布；实际运行实例由服务器拉取该镜像。
