@@ -1,0 +1,96 @@
+[
+ {
+  "entry_id": "http://arxiv.org/abs/2105.02723v1",
+  "title": "Do You Even Need Attention? A Stack of Feed-Forward Layers Does Surprisingly Well on ImageNet",
+  "authors": [
+   "Luke Melas-Kyriazi"
+  ],
+  "summary": "The strong performance of vision transformers on image classification and other vision tasks is often attributed to the design of their multi-head attention layers. However, the extent to which attention is responsible for this strong performance remains unclear. In this short report, we ask: is the attention layer even necessary? Specifically, we replace the attention layer in a vision transformer with a feed-forward layer applied over the patch dimension. The resulting architecture is simply a series of feed-forward layers applied over the patch and feature dimensions in an alternating fashion. In experiments on ImageNet, this architecture performs surprisingly well: a ViT/DeiT-base-sized model obtains 74.9\\% top-1 accuracy, compared to 77.9\\% and 79.9\\% for ViT and DeiT respectively. These results indicate that aspects of vision transformers other than attention, such as the patch embedding, may be more responsible for their strong performance than previously thought. We hope these results prompt the community to spend more time trying to understand why our current models are as effective as they are.",
+  "published": "2021-05-06T14:42:39+00:00",
+  "updated": "2021-05-06T14:42:39+00:00",
+  "doi": null,
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV"
+  ],
+  "pdf_url": "https://arxiv.org/pdf/2105.02723v1",
+  "links": [
+   {
+    "href": "https://arxiv.org/abs/2105.02723v1",
+    "title": null,
+    "rel": "alternate",
+    "content_type": "text/html"
+   },
+   {
+    "href": "https://arxiv.org/pdf/2105.02723v1",
+    "title": "pdf",
+    "rel": "related",
+    "content_type": "application/pdf"
+   }
+  ]
+ },
+ {
+  "entry_id": "http://arxiv.org/abs/2512.19700v1",
+  "title": "\"All You Need\" is Not All You Need for a Paper Title: On the Origins of a Scientific Meme",
+  "authors": [
+   "Anton Alyakin"
+  ],
+  "summary": "The 2017 paper ''Attention Is All You Need'' introduced the Transformer architecture-and inadvertently spawned one of machine learning's most persistent naming conventions. We analyze 717 arXiv preprints containing ''All You Need'' in their titles (2009-2025), finding exponential growth ($R^2$ > 0.994) following the original paper, with 200 titles in 2025 alone. Among papers following the canonical ''X [Is] All You Need'' structure, ''Attention'' remains the most frequently claimed necessity (28 occurrences). Situating this phenomenon within memetic theory, we argue the pattern's success reflects competitive pressures in scientific communication that increasingly favor memorability over precision. Whether this trend represents harmless academic whimsy or symptomatic sensationalism, we leave-with appropriate self-awareness-to the reader.",
+  "published": "2025-12-03T17:36:45+00:00",
+  "updated": "2025-12-03T17:36:45+00:00",
+  "doi": null,
+  "primary_category": "cs.CY",
+  "categories": [
+   "cs.CY",
+   "cs.DL"
+  ],
+  "pdf_url": "https://arxiv.org/pdf/2512.19700v1",
+  "links": [
+   {
+    "href": "https://arxiv.org/abs/2512.19700v1",
+    "title": null,
+    "rel": "alternate",
+    "content_type": "text/html"
+   },
+   {
+    "href": "https://arxiv.org/pdf/2512.19700v1",
+    "title": "pdf",
+    "rel": "related",
+    "content_type": "application/pdf"
+   }
+  ]
+ },
+ {
+  "entry_id": "http://arxiv.org/abs/1806.11202v1",
+  "title": "Quit When You Can: Efficient Evaluation of Ensembles with Ordering Optimization",
+  "authors": [
+   "Serena Wang",
+   "Maya Gupta",
+   "Seungil You"
+  ],
+  "summary": "Given a classifier ensemble and a set of examples to be classified, many examples may be confidently and accurately classified after only a subset of the base models in the ensemble are evaluated. This can reduce both mean latency and CPU while maintaining the high accuracy of the original ensemble. To achieve such gains, we propose jointly optimizing a fixed evaluation order of the base models and early-stopping thresholds. Our proposed objective is a combinatorial optimization problem, but we provide a greedy algorithm that achieves a 4-approximation of the optimal solution for certain cases. For those cases, this is also the best achievable polynomial time approximation bound unless $P = NP$. Experiments on benchmark and real-world problems show that the proposed Quit When You Can (QWYC) algorithm can speed-up average evaluation time by $2$x--$4$x, and is around $1.5$x faster than prior work. QWYC's joint optimization of ordering and thresholds also performed better in experiments than various fixed orderings, including gradient boosted trees' ordering.",
+  "published": "2018-06-28T21:29:23+00:00",
+  "updated": "2018-06-28T21:29:23+00:00",
+  "doi": null,
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "stat.ML"
+  ],
+  "pdf_url": "https://arxiv.org/pdf/1806.11202v1",
+  "links": [
+   {
+    "href": "https://arxiv.org/abs/1806.11202v1",
+    "title": null,
+    "rel": "alternate",
+    "content_type": "text/html"
+   },
+   {
+    "href": "https://arxiv.org/pdf/1806.11202v1",
+    "title": "pdf",
+    "rel": "related",
+    "content_type": "application/pdf"
+   }
+  ]
+ }
+]

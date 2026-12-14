@@ -1,0 +1,57 @@
+# PaperHub OS 部署编排：api 与 worker 共用同一镜像，数据在命名卷里。
+# 用法见 DEPLOY.md。真实配置放同目录 .env（从 .env.example 复制），不入库。
+#
+# 资源限额按 2核4G 预算（SPEC 第八节）：api 512MB、worker 1024MB，
+# CPU 合计 1.5 核，给系统与 Docker 留余量。部署后用 docker stats 实测。
+
+services:
+  api:
+    build: .
+    image: ${PAPERHUB_IMAGE:-ghcr.io/qinggua123/paperhub-os:latest}
+    restart: unless-stopped
+    env_file: .env
+    # 容器内路径是固定形状，由 compose 写死，.env 里改了也不生效，
+    # 避免数据写到卷外导致容器重建后丢失。
+    environment:
+      DATABASE_URL: sqlite:////app/data/db/paperhub.db
+      PDF_DIR: /app/data/pdf
+      FRONTEND_DIST: /app/frontend/dist
+    ports:
+      # 仅绑定回环，通过 SSH 隧道访问；如需公网访问请自行改为 "0.0.0.0:${APP_PORT:-8000}:8000" 并评估鉴权风险。
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      - paperhub-data:/app/data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+
+  worker:
+    build: .
+    image: ${PAPERHUB_IMAGE:-ghcr.io/qinggua123/paperhub-os:latest}
+    restart: unless-stopped
+    # 下载队列 Worker 常驻模式（--once 为处理一轮后退出，部署不用）。
+    command: ["python", "-m", "app.workers.download_worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/db/paperhub.db
+      PDF_DIR: /app/data/pdf
+    volumes:
+      - paperhub-data:/app/data
+    # Worker 不提供 HTTP，关掉镜像里打 /health 的健康检查。
+    healthcheck:
+      test: ["NONE"]
+    # 等 api 健康后再起，避免两个进程同时首次建表。
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+
+volumes:
+  paperhub-data:
+    name: paperhub-data

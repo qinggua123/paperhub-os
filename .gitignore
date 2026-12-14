@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/db/*.db
+data/db/*.db-*
+data/pdf/*
+!data/pdf/.gitkeep
+
+backend/data/
+
+frontend/node_modules/
+frontend/dist/

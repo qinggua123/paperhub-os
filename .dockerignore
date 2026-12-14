@@ -1,0 +1,18 @@
+# Build context exclusions. Secrets and local state never enter the image.
+.git
+.env
+*.tar.gz
+.pytest_cache
+**/__pycache__
+**/*.pyc
+backend/.venv
+backend/data
+data
+frontend/node_modules
+frontend/dist
+docs
+SPEC.md
+DEPLOY.md
+README.md
+.github
+DEPLOY-VERIFICATION.md
