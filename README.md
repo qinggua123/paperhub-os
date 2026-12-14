@@ -43,7 +43,7 @@ cd backend
 
 ## 前端
 
-需要 Node 20 以上。生产构建后由后端直接托管，打开 `http://127.0.0.1:8000/` 即是界面：
+需要 Node 20 以上。生产构建后由后端直接托管，打开 `http://127.0.0.1:18475/` 即是界面：
 
 ```bash
 cd frontend
@@ -96,7 +96,7 @@ cd paperhub-os
 cp .env.example .env        # 首次配置
 docker compose pull
 docker compose up -d --no-build
-bash scripts/smoke_test.sh http://127.0.0.1:8000
+bash scripts/smoke_test.sh http://127.0.0.1:18475
 ```
 
-> 说明：GitHub Pages 只能托管静态文件，无法运行 FastAPI + SQLite + 下载 Worker，因此运行环境仍在服务器上；GitHub 负责源码、CI 测试验证与容器镜像构建发布（GHCR）。本仓库的 compose 默认只绑定 `127.0.0.1:8000`，通过 SSH 隧道访问。
+> 说明：GitHub Pages 只能托管静态文件，无法运行 FastAPI + SQLite + 下载 Worker，因此运行环境仍在服务器上；GitHub 负责源码、CI 测试验证与容器镜像构建发布（GHCR）。本仓库的 compose 默认只绑定 `127.0.0.1:18475`，通过 SSH 隧道访问。

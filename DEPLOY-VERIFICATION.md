@@ -1,5 +1,7 @@
 # PaperHub OS 部署验证记录
 
+> 2026-12-14 更新：对外端口已从 8000 改为 **18475**（容器内仍为 8000），`docker-compose.yml`、`.env.example`、CI 与冒烟脚本已同步；旧的 8000 端口已关闭。
+
 - 验证日期：2026-12-14
 - 部署包：`/home/ubuntu/data_sp/paperhub-os-deploy.tar.gz`
 - SHA-256：`48419c18a67aa971a83698be2beee878a2af005d28dcc899609dd9d350a27226`
@@ -11,20 +13,20 @@
 | 问题 | 现象 | 修复 |
 | --- | --- | --- |
 | 归档文件权限 + 非 root 运行 | API 启动即崩溃：`PermissionError: [Errno 13] Permission denied: '/app/backend/app/__init__.py'` | `Dockerfile` 的 `COPY backend/app` 与 `COPY --from=frontend /build/dist` 增加 `--chown=10001:10001`；重建后 API 健康 |
-| 无鉴权服务的暴露面 | 默认 compose 绑定 `0.0.0.0:8000`，V1 无登录鉴权 | `docker-compose.yml` 端口改为 `127.0.0.1:${APP_PORT:-8000}:8000`，仅本机/SSH 隧道访问 |
+| 无鉴权服务的暴露面 | 默认 compose 绑定 `0.0.0.0:8000`，V1 无登录鉴权 | `docker-compose.yml` 端口改为 `127.0.0.1:${APP_PORT:-18475}:8000`，仅本机/SSH 隧道访问 |
 
-其余按 `DEPLOY.md` 执行：`.env` 从 `.env.example` 复制，`APP_PORT=8000`，`CONTACT_EMAIL` 留空（Unpaywall 按设计保持禁用）。
+其余按 `DEPLOY.md` 执行：`.env` 从 `.env.example` 复制，`APP_PORT=18475`，`CONTACT_EMAIL` 留空（Unpaywall 按设计保持禁用）。
 
 ## 2. 服务状态
 
 | 组件 | 状态 | 端口 |
 | --- | --- | --- |
-| `paperhub-os-api-1` | Up，**healthy** | `127.0.0.1:8000 -> 8000` |
+| `paperhub-os-api-1` | Up，**healthy** | `127.0.0.1:18475 -> 8000` |
 | `paperhub-os-worker-1` | Up（running） | 无 HTTP |
 | 数据卷 `paperhub-data` | 已挂载，重启后数据保留 | — |
 
 - `/health`：200，`{"status":"ok","app":"PaperHub","env":"production","version":"0.1.0"}`，本机约 2.6 ms。
-- `bash scripts/smoke_test.sh http://127.0.0.1:8000`：**5/5 PASS**（health、frontend、sources、search、papers）。
+- `bash scripts/smoke_test.sh http://127.0.0.1:18475`：**5/5 PASS**（health、frontend、sources、search、papers）。
 
 ## 3. 功能验证
 
@@ -58,12 +60,12 @@
 默认只绑定回环地址。在本地电脑建 SSH 隧道：
 
 ```bash
-ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 <用户名>@<服务器IP>
+ssh -N -L 127.0.0.1:18475:127.0.0.1:18475 <用户名>@<服务器IP>
 ```
 
-然后打开 `http://127.0.0.1:8000/`。
+然后打开 `http://127.0.0.1:18475/`。
 
-如需公网访问，把 `docker-compose.yml` 的端口行改为 `"${APP_PORT:-8000}:8000"` 并放行安全组；注意 V1 没有登录鉴权，公网暴露等于任何人可用。
+如需公网访问，把 `docker-compose.yml` 的端口行改为 `"${APP_PORT:-18475}:8000"` 并放行安全组；注意 V1 没有登录鉴权，公网暴露等于任何人可用。
 
 ## 6. 常用运维命令
 
@@ -73,7 +75,7 @@ docker compose ps
 docker compose logs -f api worker
 docker compose restart
 docker compose down          # 数据在命名卷中，不会被删除
-bash scripts/smoke_test.sh http://127.0.0.1:8000
+bash scripts/smoke_test.sh http://127.0.0.1:18475
 ```
 
 ## 7. 备注

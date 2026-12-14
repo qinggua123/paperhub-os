@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Smoke test a running PaperHub deployment.
-# Usage: bash scripts/smoke_test.sh [base_url]   (default http://127.0.0.1:8000)
+# Usage: bash scripts/smoke_test.sh [base_url]   (default http://127.0.0.1:18475)
 set -u
-base="${1:-http://127.0.0.1:8000}"
+base="${1:-http://127.0.0.1:18475}"
 fail=0
 
 check() {

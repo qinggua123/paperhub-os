@@ -72,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           for i in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
+            if curl -fsS http://127.0.0.1:18475/health >/dev/null 2>&1; then
               echo "api healthy after ${i} checks"
               exit 0
             fi
@@ -84,16 +84,16 @@ jobs:
           exit 1
 
       - name: Smoke test deployed stack
-        run: bash scripts/smoke_test.sh http://127.0.0.1:8000
+        run: bash scripts/smoke_test.sh http://127.0.0.1:18475
 
       - name: Verify frontend assets are served
         run: |
           set -euo pipefail
-          html="$(curl -fsS http://127.0.0.1:8000/)"
+          html="$(curl -fsS http://127.0.0.1:18475/)"
           echo "$html" | grep -q 'PaperHub'
           asset="$(echo "$html" | grep -oE '/assets/[^"]+\.js' | head -1)"
           test -n "$asset"
-          curl -fsS -o /dev/null "http://127.0.0.1:8000$asset"
+          curl -fsS -o /dev/null "http://127.0.0.1:18475$asset"
           echo "frontend asset OK: $asset"
 
       - name: Log in to GitHub Container Registry
