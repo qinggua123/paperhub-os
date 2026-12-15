@@ -37,5 +37,6 @@ def test_openalex_slot_states():
 
     with_key = SourceRegistry(Settings(enable_openalex=True, openalex_api_key="k"))
     status = {s.name: s for s in with_key.statuses()}["openalex"]
-    assert status.enabled is False
-    assert status.status == "not_implemented"
+    assert status.enabled is True
+    assert status.status == "ready"
+    assert "OpenAlex" in status.detail

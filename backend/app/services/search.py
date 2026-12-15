@@ -26,7 +26,7 @@ class SearchService:
         adapters = self._registry.enabled_adapters()
         if source:
             adapters = [a for a in adapters if a.name == source]
-        searchable = [a for a in adapters if a.name in ("arxiv", "crossref")]
+        searchable = [a for a in adapters if a.name in ("arxiv", "crossref", "openalex")]
         outcomes = await asyncio.gather(
             *(a.search(query, limit) for a in searchable),
             return_exceptions=True,
@@ -58,14 +58,24 @@ class SearchService:
             doi = normalize_doi(identifier)
             if not doi:
                 return None
-            crossref = adapters["crossref"]
-            if crossref.status().enabled:
-                record = await crossref.resolve_doi(doi)
-            unpaywall = adapters["unpaywall"]
-            if unpaywall.status().enabled:
-                oa = await unpaywall.resolve_doi(doi)
-                if oa is not None:
-                    record = dedup([r for r in (record, oa) if r is not None])[0]
+            candidates: list[PaperRecord] = []
+            crossref = adapters.get("crossref")
+            if crossref is not None and crossref.status().enabled:
+                found = await crossref.resolve_doi(doi)
+                if found is not None:
+                    candidates.append(found)
+            openalex = adapters.get("openalex")
+            if openalex is not None and openalex.status().enabled:
+                found = await openalex.resolve_doi(doi)
+                if found is not None:
+                    candidates.append(found)
+            unpaywall = adapters.get("unpaywall")
+            if unpaywall is not None and unpaywall.status().enabled:
+                found = await unpaywall.resolve_doi(doi)
+                if found is not None:
+                    candidates.append(found)
+            if candidates:
+                record = dedup(candidates)[0]
         if record is not None:
             self._persist([record])
         return record

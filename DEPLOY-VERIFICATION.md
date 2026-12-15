@@ -44,7 +44,7 @@
 | 浏览器自动化 | Chromium headless：检索 20 行、论文库 20 行、数据源状态正常；无控制台错误、失败请求、外部请求或 4xx/5xx |
 | 页面下载流程 | 从检索结果点「下载」→ 生成任务 → 任务页状态变为「已完成」 |
 | 数据持久化 | `docker compose restart` 后论文库、任务、已下载 PDF 仍在，文件仍可下载 |
-| 后端测试 | 镜像内 `pytest -q`：**71 passed**，1 个 Starlette/httpx 弃用警告 |
+| 后端测试 | 镜像内 `pytest -q`：**76 passed**，1 个 Starlette/httpx 弃用警告 |
 
 ## 4. 资源占用
 
@@ -96,7 +96,7 @@ bash scripts/smoke_test.sh http://127.0.0.1:18475
 
 | Job | 结果 | 内容 |
 | --- | --- | --- |
-| `backend-tests` | success | Python 3.12 安装依赖，`pytest -q` 71 项通过 |
+| `backend-tests` | success | Python 3.12 安装依赖，`pytest -q` 76 项通过 |
 | `frontend-build` | success | Node 24 `npm ci` + `npm run build` |
 | `integration-and-publish` | success | Compose 构建镜像 → 启动 api/worker → API 健康 → smoke 5/5 → 校验前端 JS 资源 → 推送 GHCR |
 
@@ -207,7 +207,7 @@ docker compose up -d --no-build
   - `backend/app/services/download.py` 新增 `NotFoundError`（`permanent = True`）：HTTP 404 不再重试，直接标记 `failed`
   - `POST /api/v1/tasks/{task_id}/ignore`：仅允许把 `failed` 任务标记为 `ignored`（幂等；非 failed 返回 409；不存在返回 404）
   - 前端任务页新增「忽略」按钮并显示 `已忽略（ignored）`
-- 测试：镜像内 `pytest -q` → **71 passed**
+- 测试：镜像内 `pytest -q` → **76 passed**
 - 部署：CI run `49443569939`（commit `d325769`）success，服务器已拉取最新 GHCR 镜像
 - 线上验证（任务 #15，论文 `2411.12502` 撤回导致 v4 PDF 404）：
   - 调用 `POST /api/v1/tasks/15/ignore` → 200，状态变为 `ignored`
@@ -224,3 +224,16 @@ docker compose up -d --no-build
   - `unpaywall` → `ready`，`Unpaywall API via CONTACT_EMAIL`
 - DOI 解析验证 `10.1038/nature12373`：HTTP 200，返回 `sources: ["crossref","unpaywall"]`、`is_open_access: true`
 - 内部 smoke 5/5 通过；HTTPS 无认证 401、认证 200
+
+
+## 13. OpenAlex 适配器接入与验证（2026-12-15）
+
+- 新增 `backend/app/adapters/openalex.py`：搜索、DOI 解析、摘要重建、arXiv id/PDF 提取、API key 状态检查
+- 注册到 `SourceRegistry`，`SearchService.search()` 并行查询 arxiv / crossref / openalex；`resolve` 合并 crossref / openalex / unpaywall
+- 新增录制 fixture 与适配器/API 测试；镜像内 `pytest -q` → **76 passed**
+- 线上配置：`ENABLE_OPENALEX=true` + `OPENALEX_API_KEY`（只存服务器 `.env`）
+- 部署后验证：
+  - `/api/v1/sources`: openalex `enabled=true, status=ready, detail=OpenAlex API with API key; polite pool via CONTACT_EMAIL`
+  - `/api/v1/search?q=transformer&limit=5`: `sources` 包含 arxiv / crossref / openalex 且 openalex `ok=true`
+  - `/api/v1/resolve?doi=10.1038/nature12373`: 返回结果 `sources` 包含 openalex
+  - 内部 smoke 5/5、HTTPS 认证 401/200 正常

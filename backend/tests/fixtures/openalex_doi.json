@@ -1,0 +1,255 @@
+{
+ "id": "https://openalex.org/W2159974629",
+ "doi": "https://doi.org/10.1038/nature12373",
+ "ids": {
+  "openalex": "https://openalex.org/W2159974629",
+  "doi": "https://doi.org/10.1038/nature12373",
+  "mag": "2159974629",
+  "pmid": "https://pubmed.ncbi.nlm.nih.gov/23903748",
+  "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/4221854",
+  "arxiv": "https://arxiv.org/abs/1304.1068"
+ },
+ "title": "Nanometre-scale thermometry in a living cell",
+ "display_name": "Nanometre-scale thermometry in a living cell",
+ "publication_year": 2013,
+ "authorships": [
+  {
+   "author": {
+    "display_name": "Georg Kucsko"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Peter C. Maurer"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Norman Y. Yao"
+   }
+  },
+  {
+   "author": {
+    "display_name": "M. Kubo"
+   }
+  },
+  {
+   "author": {
+    "display_name": "H. J. Noh"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Pik Kwan Lo"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Hongkun Park"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Mikhail D. Lukin"
+   }
+  }
+ ],
+ "abstract_inverted_index": null,
+ "open_access": {
+  "is_oa": true,
+  "oa_status": "green",
+  "oa_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4221854/",
+  "any_repository_has_fulltext": true
+ },
+ "primary_location": {
+  "landing_page_url": "https://doi.org/10.1038/nature12373",
+  "pdf_url": null,
+  "is_oa": false,
+  "license": null,
+  "source": {
+   "id": "https://openalex.org/S137773608",
+   "display_name": "Nature",
+   "issn_l": "0028-0836",
+   "issn": [
+    "0028-0836",
+    "1476-4687"
+   ],
+   "is_oa": false,
+   "is_in_doaj": false,
+   "is_core": true,
+   "is_suspected_hijacked": false,
+   "listed_in": [
+    "anvur-class-a",
+    "anvur-scientific",
+    "cwts-core",
+    "dongbi-a",
+    "doyens",
+    "erih-plus",
+    "jufo-3",
+    "ki-jl-3",
+    "medline",
+    "norway-2",
+    "poland-200",
+    "russia-white-list-1",
+    "vabb-shw"
+   ],
+   "host_organization": "https://openalex.org/P4310319908",
+   "host_organization_name": "Nature Portfolio",
+   "host_organization_lineage": [
+    "https://openalex.org/P4310319908",
+    "https://openalex.org/P4310319965"
+   ],
+   "host_organization_lineage_names": [
+    "Nature Portfolio",
+    "Springer Nature"
+   ],
+   "type": "journal"
+  }
+ },
+ "best_oa_location": {
+  "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4221854/",
+  "pdf_url": null,
+  "is_oa": true,
+  "license": null,
+  "source": {
+   "id": "https://openalex.org/S2764455111",
+   "display_name": "PubMed Central",
+   "issn_l": null,
+   "issn": null,
+   "is_oa": true,
+   "is_in_doaj": false,
+   "is_core": false,
+   "is_suspected_hijacked": false,
+   "listed_in": [],
+   "host_organization": "https://openalex.org/I1299303238",
+   "host_organization_name": "National Institutes of Health",
+   "host_organization_lineage": [
+    "https://openalex.org/I1299303238"
+   ],
+   "host_organization_lineage_names": [],
+   "type": "repository"
+  }
+ },
+ "locations": [
+  {
+   "landing_page_url": "https://doi.org/10.1038/nature12373",
+   "pdf_url": null,
+   "is_oa": false,
+   "license": null,
+   "source": {
+    "id": "https://openalex.org/S137773608",
+    "display_name": "Nature",
+    "issn_l": "0028-0836",
+    "issn": [
+     "0028-0836",
+     "1476-4687"
+    ],
+    "is_oa": false,
+    "is_in_doaj": false,
+    "is_core": true,
+    "is_suspected_hijacked": false,
+    "listed_in": [
+     "anvur-class-a",
+     "anvur-scientific",
+     "cwts-core",
+     "dongbi-a",
+     "doyens",
+     "erih-plus",
+     "jufo-3",
+     "ki-jl-3",
+     "medline",
+     "norway-2",
+     "poland-200",
+     "russia-white-list-1",
+     "vabb-shw"
+    ],
+    "host_organization": "https://openalex.org/P4310319908",
+    "host_organization_name": "Nature Portfolio",
+    "host_organization_lineage": [
+     "https://openalex.org/P4310319908",
+     "https://openalex.org/P4310319965"
+    ],
+    "host_organization_lineage_names": [
+     "Nature Portfolio",
+     "Springer Nature"
+    ],
+    "type": "journal"
+   }
+  },
+  {
+   "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/23903748",
+   "pdf_url": null,
+   "is_oa": false,
+   "license": null,
+   "source": {
+    "id": "https://openalex.org/S4306525036",
+    "display_name": "PubMed",
+    "issn_l": null,
+    "issn": null,
+    "is_oa": false,
+    "is_in_doaj": false,
+    "is_core": false,
+    "is_suspected_hijacked": false,
+    "listed_in": [],
+    "host_organization": "https://openalex.org/I1299303238",
+    "host_organization_name": "National Institutes of Health",
+    "host_organization_lineage": [
+     "https://openalex.org/I1299303238"
+    ],
+    "host_organization_lineage_names": [],
+    "type": "repository"
+   }
+  },
+  {
+   "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4221854/",
+   "pdf_url": null,
+   "is_oa": true,
+   "license": null,
+   "source": {
+    "id": "https://openalex.org/S2764455111",
+    "display_name": "PubMed Central",
+    "issn_l": null,
+    "issn": null,
+    "is_oa": true,
+    "is_in_doaj": false,
+    "is_core": false,
+    "is_suspected_hijacked": false,
+    "listed_in": [],
+    "host_organization": "https://openalex.org/I1299303238",
+    "host_organization_name": "National Institutes of Health",
+    "host_organization_lineage": [
+     "https://openalex.org/I1299303238"
+    ],
+    "host_organization_lineage_names": [],
+    "type": "repository"
+   }
+  },
+  {
+   "landing_page_url": "http://arxiv.org/abs/1304.1068",
+   "pdf_url": "https://arxiv.org/pdf/1304.1068",
+   "is_oa": true,
+   "license": null,
+   "source": {
+    "id": "https://openalex.org/S4306400194",
+    "display_name": "arXiv",
+    "issn_l": "2331-8422",
+    "issn": [
+     "2331-8422"
+    ],
+    "is_oa": true,
+    "is_in_doaj": false,
+    "is_core": false,
+    "is_suspected_hijacked": false,
+    "listed_in": [],
+    "host_organization": "https://openalex.org/I4402554005",
+    "host_organization_name": "arXiv",
+    "host_organization_lineage": [
+     "https://openalex.org/I4402554005"
+    ],
+    "host_organization_lineage_names": [],
+    "type": "repository"
+   }
+  }
+ ],
+ "is_retracted": false
+}

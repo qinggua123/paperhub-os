@@ -1,0 +1,1106 @@
+{
+ "meta": {
+  "count": 842953,
+  "db_response_time_ms": 172,
+  "page": 1,
+  "per_page": 3,
+  "groups_count": null,
+  "x_query": {
+   "oql": "get works with (attention transformer) in the title, abstract, or full text",
+   "x_new_oql": "get works with (attention transformer) in the title, abstract, or full text",
+   "oqo": {
+    "get_rows": "works",
+    "filter_rows": [
+     {
+      "column_id": "fulltext.search",
+      "value": "attention transformer",
+      "operator": "has"
+     }
+    ]
+   },
+   "url": "/works?filter=fulltext.search:attention transformer&per_page=3",
+   "order": "best matches first",
+   "order_default": true
+  },
+  "cost_usd": 0.001
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W4386075553",
+   "doi": "https://doi.org/10.1109/cvpr52729.2023.00599",
+   "ids": {
+    "openalex": "https://openalex.org/W4386075553",
+    "doi": "https://doi.org/10.1109/cvpr52729.2023.00599",
+    "arxiv": "https://arxiv.org/abs/2204.07143"
+   },
+   "title": "Neighborhood Attention Transformer",
+   "display_name": "Neighborhood Attention Transformer",
+   "publication_year": 2023,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Ali Hassani"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Steven Walton"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jiachen Li"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shen Li"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Humphrey Shi"
+     }
+    }
+   ],
+   "abstract_inverted_index": {
+    "We": [
+     0,
+     72,
+     106
+    ],
+    "present": [
+     1,
+     108
+    ],
+    "Neighborhood": [
+     2,
+     109
+    ],
+    "Attention": [
+     3,
+     70,
+     76,
+     110
+    ],
+    "(NA),": [
+     4
+    ],
+    "the": [
+     5,
+     26,
+     41
+    ],
+    "first": [
+     6
+    ],
+    "efficient": [
+     7,
+     82
+    ],
+    "and": [
+     8,
+     30,
+     36,
+     61,
+     84,
+     125,
+     146,
+     159,
+     185
+    ],
+    "scalable": [
+     9
+    ],
+    "sliding": [
+     10,
+     47,
+     177
+    ],
+    "window": [
+     11,
+     48,
+     178
+    ],
+    "attention": [
+     12,
+     23
+    ],
+    "mechanism": [
+     13
+    ],
+    "for": [
+     14
+    ],
+    "vision.": [
+     15
+    ],
+    "NA": [
+     16,
+     89,
+     120
+    ],
+    "is": [
+     17,
+     152
+    ],
+    "a": [
+     18,
+     33,
+     78,
+     113,
+     165
+    ],
+    "pixel-wise": [
+     19
+    ],
+    "operation,": [
+     20
+    ],
+    "localizing": [
+     21
+    ],
+    "self": [
+     22
+    ],
+    "(SA)": [
+     24
+    ],
+    "to": [
+     25,
+     40,
+     54,
+     90,
+     93,
+     102
+    ],
+    "nearest": [
+     27
+    ],
+    "neighboring": [
+     28
+    ],
+    "pixels,": [
+     29
+    ],
+    "therefore": [
+     31
+    ],
+    "enjoys": [
+     32
+    ],
+    "linear": [
+     34
+    ],
+    "time": [
+     35
+    ],
+    "space": [
+     37
+    ],
+    "complexity": [
+     38,
+     43
+    ],
+    "compared": [
+     39
+    ],
+    "quadratic": [
+     42
+    ],
+    "of": [
+     44
+    ],
+    "SA.": [
+     45
+    ],
+    "The": [
+     46
+    ],
+    "pattern": [
+     49
+    ],
+    "allows": [
+     50,
+     88
+    ],
+    "NA's": [
+     51
+    ],
+    "receptive": [
+     52
+    ],
+    "field": [
+     53
+    ],
+    "grow": [
+     55
+    ],
+    "without": [
+     56
+    ],
+    "needing": [
+     57
+    ],
+    "extra": [
+     58
+    ],
+    "pixel": [
+     59
+    ],
+    "shifts,": [
+     60
+    ],
+    "preserves": [
+     62
+    ],
+    "translational": [
+     63
+    ],
+    "equivariance,": [
+     64
+    ],
+    "unlike": [
+     65
+    ],
+    "Swin": [
+     66,
+     166
+    ],
+    "Transformer's": [
+     67
+    ],
+    "Window": [
+     68
+    ],
+    "Self": [
+     69
+    ],
+    "(WSA).": [
+     71
+    ],
+    "develop": [
+     73
+    ],
+    "NATTEN": [
+     74
+    ],
+    "(Neighborhood": [
+     75
+    ],
+    "Extension),": [
+     77
+    ],
+    "Python": [
+     79
+    ],
+    "package": [
+     80
+    ],
+    "with": [
+     81,
+     168
+    ],
+    "C++": [
+     83
+    ],
+    "CUDA": [
+     85
+    ],
+    "kernels,": [
+     86
+    ],
+    "which": [
+     87,
+     151
+    ],
+    "run": [
+     91
+    ],
+    "up": [
+     92,
+     101
+    ],
+    "40%": [
+     94
+    ],
+    "faster": [
+     95
+    ],
+    "than": [
+     96
+    ],
+    "Swin's": [
+     97
+    ],
+    "WSA": [
+     98
+    ],
+    "while": [
+     99
+    ],
+    "using": [
+     100
+    ],
+    "25%": [
+     103
+    ],
+    "less": [
+     104
+    ],
+    "memory.": [
+     105
+    ],
+    "further": [
+     107
+    ],
+    "Transformer": [
+     111
+    ],
+    "(NAT),": [
+     112
+    ],
+    "new": [
+     114
+    ],
+    "hierarchical": [
+     115
+    ],
+    "transformer": [
+     116
+    ],
+    "design": [
+     117
+    ],
+    "based": [
+     118,
+     175
+    ],
+    "on": [
+     119,
+     131,
+     140,
+     144,
+     149,
+     176
+    ],
+    "that": [
+     121
+    ],
+    "boosts": [
+     122
+    ],
+    "image": [
+     123
+    ],
+    "classification": [
+     124
+    ],
+    "downstream": [
+     126
+    ],
+    "vision": [
+     127
+    ],
+    "performance.": [
+     128
+    ],
+    "Experimental": [
+     129
+    ],
+    "results": [
+     130
+    ],
+    "NAT": [
+     132
+    ],
+    "are": [
+     133
+    ],
+    "competitive;": [
+     134
+    ],
+    "NAT-Tiny": [
+     135
+    ],
+    "reaches": [
+     136
+    ],
+    "83.2%": [
+     137
+    ],
+    "top-1": [
+     138
+    ],
+    "accuracy": [
+     139
+    ],
+    "ImageNet,": [
+     141
+    ],
+    "51.4%": [
+     142
+    ],
+    "mAP": [
+     143
+    ],
+    "MSCOCO": [
+     145
+    ],
+    "48.4%": [
+     147
+    ],
+    "mIoU": [
+     148,
+     162
+    ],
+    "ADE20K,": [
+     150
+    ],
+    "1.9%": [
+     153
+    ],
+    "ImageNet": [
+     154
+    ],
+    "accuracy,": [
+     155
+    ],
+    "1.0%": [
+     156
+    ],
+    "COCO": [
+     157
+    ],
+    "mAP,": [
+     158
+    ],
+    "2.6%": [
+     160
+    ],
+    "ADE20K": [
+     161
+    ],
+    "improvement": [
+     163
+    ],
+    "over": [
+     164
+    ],
+    "model": [
+     167
+    ],
+    "similar": [
+     169
+    ],
+    "size.": [
+     170
+    ],
+    "To": [
+     171
+    ],
+    "support": [
+     172
+    ],
+    "more": [
+     173
+    ],
+    "research": [
+     174
+    ],
+    "attention,": [
+     179
+    ],
+    "we": [
+     180
+    ],
+    "open": [
+     181
+    ],
+    "source": [
+     182
+    ],
+    "our": [
+     183,
+     187
+    ],
+    "project": [
+     184
+    ],
+    "release": [
+     186
+    ],
+    "checkpoints.": [
+     188
+    ]
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "green",
+    "oa_url": "https://arxiv.org/pdf/2204.07143",
+    "any_repository_has_fulltext": true
+   },
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1109/cvpr52729.2023.00599",
+    "pdf_url": null,
+    "is_oa": false,
+    "license": null,
+    "source": {
+     "id": "https://openalex.org/S4210176548",
+     "display_name": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+     "issn_l": "1063-6919",
+     "issn": [
+      "1063-6919",
+      "2332-564X",
+      "2575-7075"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [
+      "norway-1"
+     ],
+     "host_organization": "https://openalex.org/P4310319808",
+     "host_organization_name": "Institute of Electrical and Electronics Engineers",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310319808"
+     ],
+     "host_organization_lineage_names": [
+      "Institute of Electrical and Electronics Engineers"
+     ],
+     "type": "conference"
+    }
+   },
+   "best_oa_location": {
+    "landing_page_url": "http://arxiv.org/abs/2204.07143",
+    "pdf_url": "https://arxiv.org/pdf/2204.07143",
+    "is_oa": true,
+    "license": null,
+    "source": {
+     "id": "https://openalex.org/S4306400194",
+     "display_name": "arXiv",
+     "issn_l": "2331-8422",
+     "issn": [
+      "2331-8422"
+     ],
+     "is_oa": true,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [],
+     "host_organization": "https://openalex.org/I4402554005",
+     "host_organization_name": "arXiv",
+     "host_organization_lineage": [
+      "https://openalex.org/I4402554005"
+     ],
+     "host_organization_lineage_names": [],
+     "type": "repository"
+    }
+   },
+   "locations": [
+    {
+     "landing_page_url": "https://doi.org/10.1109/cvpr52729.2023.00599",
+     "pdf_url": null,
+     "is_oa": false,
+     "license": null,
+     "source": {
+      "id": "https://openalex.org/S4210176548",
+      "display_name": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+      "issn_l": "1063-6919",
+      "issn": [
+       "1063-6919",
+       "2332-564X",
+       "2575-7075"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "norway-1"
+      ],
+      "host_organization": "https://openalex.org/P4310319808",
+      "host_organization_name": "Institute of Electrical and Electronics Engineers",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310319808"
+      ],
+      "host_organization_lineage_names": [
+       "Institute of Electrical and Electronics Engineers"
+      ],
+      "type": "conference"
+     }
+    },
+    {
+     "landing_page_url": "http://arxiv.org/abs/2204.07143",
+     "pdf_url": "https://arxiv.org/pdf/2204.07143",
+     "is_oa": true,
+     "license": null,
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     }
+    }
+   ],
+   "is_retracted": false
+  },
+  {
+   "id": "https://openalex.org/W3007488165",
+   "doi": "https://doi.org/10.48550/arxiv.2002.08264",
+   "ids": {
+    "openalex": "https://openalex.org/W3007488165",
+    "doi": "https://doi.org/10.48550/arxiv.2002.08264",
+    "mag": "3007488165",
+    "arxiv": "https://arxiv.org/abs/2002.08264"
+   },
+   "title": "Molecule Attention Transformer",
+   "display_name": "Molecule Attention Transformer",
+   "publication_year": 2020,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Łukasz Maziarka"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tomasz Danel"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sławomir Mucha"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Krzysztof Rataj"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jacek Tabor"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Stanisław Jastrzȩbski"
+     }
+    }
+   ],
+   "abstract_inverted_index": {
+    "Designing": [
+     0
+    ],
+    "a": [
+     1,
+     10,
+     27,
+     75,
+     85,
+     94
+    ],
+    "single": [
+     2
+    ],
+    "neural": [
+     3
+    ],
+    "network": [
+     4
+    ],
+    "architecture": [
+     5
+    ],
+    "that": [
+     6,
+     70,
+     108
+    ],
+    "performs": [
+     7,
+     72
+    ],
+    "competitively": [
+     8,
+     73
+    ],
+    "across": [
+     9
+    ],
+    "range": [
+     11
+    ],
+    "of": [
+     12,
+     30,
+     78,
+     92,
+     120
+    ],
+    "molecule": [
+     13
+    ],
+    "property": [
+     14
+    ],
+    "prediction": [
+     15,
+     80
+    ],
+    "tasks": [
+     16
+    ],
+    "remains": [
+     17
+    ],
+    "largely": [
+     18
+    ],
+    "an": [
+     19
+    ],
+    "open": [
+     20
+    ],
+    "challenge,": [
+     21
+    ],
+    "and": [
+     22,
+     63
+    ],
+    "its": [
+     23
+    ],
+    "solution": [
+     24
+    ],
+    "may": [
+     25
+    ],
+    "unlock": [
+     26
+    ],
+    "widespread": [
+     28
+    ],
+    "use": [
+     29
+    ],
+    "deep": [
+     31
+    ],
+    "learning": [
+     32
+    ],
+    "in": [
+     33,
+     58
+    ],
+    "the": [
+     34,
+     55,
+     64,
+     117
+    ],
+    "drug": [
+     35
+    ],
+    "discovery": [
+     36
+    ],
+    "industry.": [
+     37
+    ],
+    "To": [
+     38
+    ],
+    "move": [
+     39
+    ],
+    "towards": [
+     40
+    ],
+    "this": [
+     41
+    ],
+    "goal,": [
+     42
+    ],
+    "we": [
+     43,
+     106
+    ],
+    "propose": [
+     44
+    ],
+    "Molecule": [
+     45
+    ],
+    "Attention": [
+     46
+    ],
+    "Transformer": [
+     47,
+     59
+    ],
+    "(MAT).": [
+     48
+    ],
+    "Our": [
+     49
+    ],
+    "key": [
+     50
+    ],
+    "innovation": [
+     51
+    ],
+    "is": [
+     52
+    ],
+    "to": [
+     53,
+     98
+    ],
+    "augment": [
+     54
+    ],
+    "attention": [
+     56,
+     109
+    ],
+    "mechanism": [
+     57
+    ],
+    "using": [
+     60
+    ],
+    "inter-atomic": [
+     61
+    ],
+    "distances": [
+     62
+    ],
+    "molecular": [
+     65,
+     79
+    ],
+    "graph": [
+     66
+    ],
+    "structure.": [
+     67
+    ],
+    "Experiments": [
+     68
+    ],
+    "show": [
+     69,
+     107
+    ],
+    "MAT": [
+     71,
+     89,
+     113
+    ],
+    "on": [
+     74,
+     102
+    ],
+    "diverse": [
+     76
+    ],
+    "set": [
+     77
+    ],
+    "tasks.": [
+     81,
+     104
+    ],
+    "Most": [
+     82
+    ],
+    "importantly,": [
+     83
+    ],
+    "with": [
+     84
+    ],
+    "simple": [
+     86
+    ],
+    "self-supervised": [
+     87
+    ],
+    "pretraining,": [
+     88
+    ],
+    "requires": [
+     90
+    ],
+    "tuning": [
+     91
+    ],
+    "only": [
+     93
+    ],
+    "few": [
+     95
+    ],
+    "hyperparameter": [
+     96
+    ],
+    "values": [
+     97
+    ],
+    "achieve": [
+     99
+    ],
+    "state-of-the-art": [
+     100
+    ],
+    "performance": [
+     101
+    ],
+    "downstream": [
+     103
+    ],
+    "Finally,": [
+     105
+    ],
+    "weights": [
+     110
+    ],
+    "learned": [
+     111
+    ],
+    "by": [
+     112
+    ],
+    "are": [
+     114
+    ],
+    "interpretable": [
+     115
+    ],
+    "from": [
+     116
+    ],
+    "chemical": [
+     118
+    ],
+    "point": [
+     119
+    ],
+    "view.": [
+     121
+    ]
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "green",
+    "oa_url": "https://arxiv.org/pdf/2002.08264",
+    "any_repository_has_fulltext": true
+   },
+   "primary_location": {
+    "landing_page_url": "http://arxiv.org/abs/2002.08264",
+    "pdf_url": "https://arxiv.org/pdf/2002.08264",
+    "is_oa": true,
+    "license": null,
+    "source": {
+     "id": "https://openalex.org/S4306400194",
+     "display_name": "arXiv",
+     "issn_l": "2331-8422",
+     "issn": [
+      "2331-8422"
+     ],
+     "is_oa": true,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [],
+     "host_organization": "https://openalex.org/I4402554005",
+     "host_organization_name": "arXiv",
+     "host_organization_lineage": [
+      "https://openalex.org/I4402554005"
+     ],
+     "host_organization_lineage_names": [],
+     "type": "repository"
+    }
+   },
+   "best_oa_location": {
+    "landing_page_url": "http://arxiv.org/abs/2002.08264",
+    "pdf_url": "https://arxiv.org/pdf/2002.08264",
+    "is_oa": true,
+    "license": null,
+    "source": {
+     "id": "https://openalex.org/S4306400194",
+     "display_name": "arXiv",
+     "issn_l": "2331-8422",
+     "issn": [
+      "2331-8422"
+     ],
+     "is_oa": true,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [],
+     "host_organization": "https://openalex.org/I4402554005",
+     "host_organization_name": "arXiv",
+     "host_organization_lineage": [
+      "https://openalex.org/I4402554005"
+     ],
+     "host_organization_lineage_names": [],
+     "type": "repository"
+    }
+   },
+   "locations": [
+    {
+     "landing_page_url": "http://arxiv.org/abs/2002.08264",
+     "pdf_url": "https://arxiv.org/pdf/2002.08264",
+     "is_oa": true,
+     "license": null,
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     }
+    }
+   ],
+   "is_retracted": false
+  }
+ ]
+}

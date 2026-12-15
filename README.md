@@ -85,7 +85,7 @@ cd backend
 
 - 仓库：<https://github.com/qinggua123/paperhub-os>
 - 工作流：`.github/workflows/ci.yml`（push `main` / PR / 手动触发）
-  1. `backend-tests`：Python 3.12 安装依赖并运行 71 项 pytest
+  1. `backend-tests`：Python 3.12 安装依赖并运行 76 项 pytest
   2. `frontend-build`：Node 24 执行 `npm ci && npm run build`
   3. `integration-and-publish`：`docker compose build` → 启动 api/worker → 等待健康 → `scripts/smoke_test.sh` → 校验前端静态资源；`main` 分支通过后把镜像推送到 GHCR
 - 镜像：`ghcr.io/qinggua123/paperhub-os:latest` 与 `ghcr.io/qinggua123/paperhub-os:sha-<完整提交>`（已公开，服务器当前运行的就是 GHCR 镜像）
@@ -139,7 +139,7 @@ bash scripts/smoke_test.sh http://127.0.0.1:18476      # 内部 API 冒烟 5/5
 | `ENABLE_CROSSREF=true` | Crossref 检索与 DOI 解析（无需 key） |
 | `CONTACT_EMAIL=you@example.com` | 真实联系邮箱；同时启用 Unpaywall 开放版本识别并进入 Crossref polite pool |
 | `ENABLE_UNPAYWALL=true` | 是否启用 Unpaywall；未配置 `CONTACT_EMAIL` 时仍显示 disabled |
-| `OPENALEX_API_KEY=` | 预留，当前适配器未实现（即使填 key 也显示 not_implemented） |
+| `OPENALEX_API_KEY=` | OpenAlex 免费 API key；与 `ENABLE_OPENALEX=true` 一起配置后启用检索（已实现适配器） |
 | `SEMANTIC_SCHOLAR_API_KEY=` | 预留，当前适配器未实现 |
 | `ENABLE_PAPERDL=true` | Paperdl 槽位开关；未安装 paperdl 时如实显示 disabled |
 | `ENABLE_AI=false` | 暂不启用 AI 功能 |
@@ -181,3 +181,14 @@ systemctl list-timers paperhub-autocollect.timer --no-pager
 
 - 下载遇到 HTTP 404（例如 arXiv 撤稿/撤回导致 PDF 不存在）时视为永久失败，不重试。
 - 失败任务可在任务页点击「忽略」，或调用 `POST /api/v1/tasks/{id}/ignore`，状态变为 `ignored`；非 `failed` 任务返回 409。
+
+
+## OpenAlex 适配器（已接入）
+
+配置 `ENABLE_OPENALEX=true` 与 `OPENALEX_API_KEY=...` 后：
+
+- `/api/v1/sources`：openalex → `ready`，detail 为 `OpenAlex API with API key`
+- `/api/v1/search` 会并行检索 arXiv、Crossref、OpenAlex，并在 `sources` 报告中列出各源数量
+- `/api/v1/resolve?doi=...` 会同时查询 Crossref / OpenAlex / Unpaywall 并合并来源
+- 结果字段映射：标题、作者、年份、DOI、摘要（由 `abstract_inverted_index` 重建）、开放获取状态、`best_oa_location` PDF、arXiv id（从 `ids.arxiv` 或 `10.48550/arxiv.*` 识别）
+- 需要 OpenAlex 免费 API key；未配置 key 或 `ENABLE_OPENALEX=false` 时保持 disabled，不发起匿名请求

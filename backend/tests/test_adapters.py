@@ -7,6 +7,7 @@ import httpx
 
 from app.adapters.arxiv_adapter import result_to_record
 from app.adapters.crossref import CrossrefAdapter, item_to_record
+from app.adapters.openalex import OpenAlexAdapter, work_to_record
 from app.adapters.unpaywall import UnpaywallAdapter, payload_to_record
 from app.config import Settings
 from tests.conftest import load_fixture
@@ -107,3 +108,74 @@ def test_unpaywall_disabled_without_contact_email():
 def test_unpaywall_ready_with_contact_email():
     adapter = UnpaywallAdapter(Settings(contact_email="researcher@university.edu"))
     assert adapter.status().enabled is True
+
+
+def test_openalex_recorded_search_parses_to_records():
+    payload = load_fixture("openalex_search.json")
+    records = [work_to_record(work) for work in payload["results"]]
+    assert len(records) == 2
+    first = records[0]
+    assert first.title == "Neighborhood Attention Transformer"
+    assert first.doi == "10.1109/cvpr52729.2023.00599"
+    assert first.arxiv_id == "2204.07143"
+    assert first.source == "openalex"
+    assert first.year == 2023
+    assert first.is_open_access is True
+    assert first.pdf_url == "https://arxiv.org/pdf/2204.07143"
+    assert first.authors[0] == "Ali Hassani"
+    assert first.abstract and "Neighborhood" in first.abstract
+    assert records[1].arxiv_id == "2002.08264"
+
+
+def test_openalex_doi_fixture_parses():
+    payload = load_fixture("openalex_doi.json")
+    record = work_to_record(payload)
+    assert record.title == "Nanometre-scale thermometry in a living cell"
+    assert record.doi == "10.1038/nature12373"
+    assert record.year == 2013
+    assert record.source == "openalex"
+    assert "Georg Kucsko" in record.authors
+
+
+def test_openalex_adapter_search_and_resolve_with_mock_transport():
+    search_payload = load_fixture("openalex_search.json")
+    doi_payload = load_fixture("openalex_doi.json")
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen[request.url.path] = dict(request.url.params)
+        if request.url.path == "/works":
+            return httpx.Response(200, json=search_payload)
+        if request.url.path == "/works/doi:10.1038/nature12373":
+            return httpx.Response(200, json=doi_payload)
+        return httpx.Response(404, json={"error": "not found"})
+
+    adapter = OpenAlexAdapter(
+        Settings(
+            enable_openalex=True,
+            openalex_api_key="test-key",
+            contact_email="researcher@university.edu",
+        ),
+        transport=httpx.MockTransport(handler),
+    )
+    assert adapter.status().enabled is True
+    records = asyncio.run(adapter.search("attention transformer", limit=3))
+    assert len(records) == 2
+    assert seen["/works"]["api_key"] == "test-key"
+    assert seen["/works"]["mailto"] == "researcher@university.edu"
+    assert seen["/works"]["search"] == "attention transformer"
+    assert seen["/works"]["per-page"] == "3"
+    record = asyncio.run(adapter.resolve_doi("https://doi.org/10.1038/Nature12373"))
+    assert record is not None
+    assert record.title == "Nanometre-scale thermometry in a living cell"
+    assert seen["/works/doi:10.1038/nature12373"]["api_key"] == "test-key"
+
+
+def test_openalex_disabled_without_api_key():
+    adapter = OpenAlexAdapter(Settings(enable_openalex=True, openalex_api_key=""))
+    status = adapter.status()
+    assert status.enabled is False
+    assert status.status == "disabled"
+    assert "OPENALEX_API_KEY" in status.detail
+    assert asyncio.run(adapter.search("transformer")) == []
+    assert asyncio.run(adapter.resolve_doi("10.1038/nature12373")) is None

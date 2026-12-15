@@ -100,6 +100,42 @@ def test_sources_reports_disabled_slots_honestly(client):
     # No CONTACT_EMAIL in this fixture: Unpaywall must report disabled.
     assert by_name["unpaywall"]["enabled"] is False
     assert "CONTACT_EMAIL" in by_name["unpaywall"]["detail"]
-    # OpenAlex is a slot only in WO-001.
+    # Default Settings keep OpenAlex disabled without a key.
     assert by_name["openalex"]["enabled"] is False
     assert by_name["semantic_scholar"]["enabled"] is False
+
+
+def test_search_and_resolve_include_openalex_when_enabled(tmp_path):
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path}/oa.db",
+        enable_openalex=True,
+        openalex_api_key="test-key",
+    )
+    app = create_app(settings)
+    app.state.registry.adapters["arxiv"] = StubAdapter("arxiv", [])
+    app.state.registry.adapters["crossref"] = StubAdapter("crossref", [])
+    app.state.registry.adapters["unpaywall"] = StubAdapter("unpaywall", [])
+    openalex_record = PaperRecord(
+        title="OpenAlex Attention Paper",
+        authors=["Ada Lovelace"],
+        doi="10.1000/openalex-one",
+        source="openalex",
+        year=2024,
+        is_open_access=True,
+        pdf_url="https://arxiv.org/pdf/2401.00001",
+    )
+    app.state.registry.adapters["openalex"] = StubAdapter(
+        "openalex", [openalex_record], resolved=openalex_record
+    )
+    client = TestClient(app)
+
+    body = client.get("/api/v1/search", params={"q": "attention"}).json()
+    report = {row["name"]: row for row in body["sources"]}
+    assert {"arxiv", "crossref", "openalex"} <= set(report)
+    assert report["openalex"]["ok"] is True and report["openalex"]["count"] == 1
+    assert body["count"] == 1
+    assert "openalex" in body["results"][0]["sources"]
+
+    resolved = client.get("/api/v1/resolve", params={"doi": "10.1000/openalex-one"})
+    assert resolved.status_code == 200
+    assert "openalex" in resolved.json()["sources"]
