@@ -171,8 +171,8 @@ docker compose up -d --no-build
 | 数据源 | 状态 | 说明 |
 | --- | --- | --- |
 | arxiv | ready | 无需 key |
-| crossref | ready | 未配 `CONTACT_EMAIL`，使用 public pool |
-| unpaywall | disabled | 未配置真实 `CONTACT_EMAIL`（按设计禁用） |
+| crossref | ready | 已配置 `CONTACT_EMAIL`，进入 polite pool |
+| unpaywall | ready | 已配置真实 `CONTACT_EMAIL`，开放版本识别已启用 |
 | paperdl | disabled | 未安装，槽位预留 |
 | openalex | disabled | `ENABLE_OPENALEX=false` 且适配器待实现 |
 | semantic_scholar | not_implemented | 未配置 key 且适配器待实现 |
@@ -214,3 +214,13 @@ docker compose up -d --no-build
   - 再次为该论文建任务 #29：首次下载即 `failed`，`retry_count=0`，错误 `NotFoundError: HTTP 404 fetching https://arxiv.org/pdf/2411.12502v4`（不再重试 3 次）
   - 随后将任务 #29 也标记为 `ignored`
   - 当前任务统计：`done=27`，`ignored=2`
+
+
+## 12. 数据源 P0 配置（2026-12-15）
+
+- 服务器 `.env` 已配置真实 `CONTACT_EMAIL` 并保持 `ENABLE_UNPAYWALL=true`（邮箱值只存服务器 `.env`，未写入仓库）
+- 重启后 `/api/v1/sources`：
+  - `crossref` → `ready`，`Crossref API, polite pool via CONTACT_EMAIL`
+  - `unpaywall` → `ready`，`Unpaywall API via CONTACT_EMAIL`
+- DOI 解析验证 `10.1038/nature12373`：HTTP 200，返回 `sources: ["crossref","unpaywall"]`、`is_open_access: true`
+- 内部 smoke 5/5 通过；HTTPS 无认证 401、认证 200
