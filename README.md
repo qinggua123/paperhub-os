@@ -85,7 +85,7 @@ cd backend
 
 - 仓库：<https://github.com/qinggua123/paperhub-os>
 - 工作流：`.github/workflows/ci.yml`（push `main` / PR / 手动触发）
-  1. `backend-tests`：Python 3.12 安装依赖并运行 70 项 pytest
+  1. `backend-tests`：Python 3.12 安装依赖并运行 71 项 pytest
   2. `frontend-build`：Node 24 执行 `npm ci && npm run build`
   3. `integration-and-publish`：`docker compose build` → 启动 api/worker → 等待健康 → `scripts/smoke_test.sh` → 校验前端静态资源；`main` 分支通过后把镜像推送到 GHCR
 - 镜像：`ghcr.io/qinggua123/paperhub-os:latest` 与 `ghcr.io/qinggua123/paperhub-os:sha-<完整提交>`（已公开，服务器当前运行的就是 GHCR 镜像）
@@ -175,3 +175,9 @@ systemctl list-timers paperhub-autocollect.timer --no-pager
 ```
 
 安装/重装定时器：`bash scripts/install-autocollect-timer.sh`（需 root/systemd）。修改周期可编辑 `/etc/systemd/system/paperhub-autocollect.timer` 后 `systemctl daemon-reload && systemctl restart paperhub-autocollect.timer`。
+
+
+## 404 与失败任务处理
+
+- 下载遇到 HTTP 404（例如 arXiv 撤稿/撤回导致 PDF 不存在）时视为永久失败，不重试。
+- 失败任务可在任务页点击「忽略」，或调用 `POST /api/v1/tasks/{id}/ignore`，状态变为 `ignored`；非 `failed` 任务返回 409。
