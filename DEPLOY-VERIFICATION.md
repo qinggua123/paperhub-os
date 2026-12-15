@@ -145,6 +145,8 @@ docker compose up -d --no-build
 
 ## 10. HTTPS + Basic Auth、数据源与自动采集（2026-12-15）
 
+> 对应提交 `5298d66`，CI run `49438430511` **success**（含后端测试、前端构建、内部 smoke、HTTPS 401/200 校验、前端代理资源校验与 GHCR 推送）；服务器已拉取最新镜像并重启，三项服务正常。
+
 ### 10.1 HTTPS 反向代理与访问认证
 
 - 入口：`https://43.166.134.9:18475/`（Caddy 2.11.4，HTTPS + HTTP Basic Auth）
