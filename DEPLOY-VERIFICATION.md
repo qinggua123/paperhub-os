@@ -228,12 +228,16 @@ docker compose up -d --no-build
 
 ## 13. OpenAlex 适配器接入与验证（2026-12-15）
 
+> 对应提交 `b6b3919`，CI run `49454571303` **success**（后端 76 项测试、前端构建、Compose 集成冒烟、HTTPS 认证校验、GHCR 推送）；服务器已拉取最新镜像并重启。
+
 - 新增 `backend/app/adapters/openalex.py`：搜索、DOI 解析、摘要重建、arXiv id/PDF 提取、API key 状态检查
 - 注册到 `SourceRegistry`，`SearchService.search()` 并行查询 arxiv / crossref / openalex；`resolve` 合并 crossref / openalex / unpaywall
 - 新增录制 fixture 与适配器/API 测试；镜像内 `pytest -q` → **76 passed**
 - 线上配置：`ENABLE_OPENALEX=true` + `OPENALEX_API_KEY`（只存服务器 `.env`）
 - 部署后验证：
   - `/api/v1/sources`: openalex `enabled=true, status=ready, detail=OpenAlex API with API key; polite pool via CONTACT_EMAIL`
-  - `/api/v1/search?q=transformer&limit=5`: `sources` 包含 arxiv / crossref / openalex 且 openalex `ok=true`
-  - `/api/v1/resolve?doi=10.1038/nature12373`: 返回结果 `sources` 包含 openalex
+  - `/api/v1/search?q=transformer&limit=5`: `sources` 包含 arxiv / crossref / openalex，openalex `ok=true, count=5`
+  - `/api/v1/search?q=attention+transformer&source=openalex&limit=3`: 3 条 OpenAlex 结果，正确解析标题、DOI、arXiv id、PDF 地址与摘要（1265/849/1840 字符）
+  - 混合检索 `limit=20`：`result source appearances` 含 arxiv 与 openalex（如 Dilated Neighborhood Attention Transformer 合并 sources=['arxiv','openalex']）
+  - `/api/v1/resolve?doi=10.1038/nature12373`: 200，`sources=['crossref','openalex','unpaywall']`, `is_open_access=true`
   - 内部 smoke 5/5、HTTPS 认证 401/200 正常
