@@ -72,6 +72,9 @@ export const api = {
   task(taskId) {
     return request(`/api/v1/tasks/${taskId}`);
   },
+  ignoreTask(taskId) {
+    return request(`/api/v1/tasks/${taskId}/ignore`, { method: "POST" });
+  },
   exportUrl(format, params) {
     return `/api/v1/export${queryString({ format, ...params })}`;
   },
@@ -94,4 +97,5 @@ export const TASK_STATUS_LABELS = {
   running: "下载中",
   done: "已完成",
   failed: "失败",
+  ignored: "已忽略",
 };

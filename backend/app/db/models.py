@@ -76,7 +76,7 @@ class DownloadTask(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id"), index=True)
-    # State machine: pending -> running -> done | failed. A transient
+    # State machine: pending -> running -> done | failed | ignored. A transient
     # failure returns the task to pending with next_attempt_at set.
     status: Mapped[str] = mapped_column(String(32), default="pending", index=True)
     retry_count: Mapped[int] = mapped_column(Integer, default=0)

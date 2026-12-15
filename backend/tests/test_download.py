@@ -252,6 +252,25 @@ def test_permanent_failure_does_not_retry(env):
         assert "InvalidPdfError" in stored.error
 
 
+def test_http_404_is_permanent_and_does_not_retry(env):
+    settings, session_factory = env
+    paper_id = seed_paper(session_factory, arxiv_id="2411.12502")
+    service = make_service(
+        settings,
+        session_factory,
+        lambda request: httpx.Response(404, content=b"not found"),
+    )
+    task = create_task(session_factory, paper_id)
+    claim_next_task(session_factory)
+    assert run(process_task(session_factory, service, settings, task.id)) == "failed"
+    with session_factory() as session:
+        stored = session.get(DownloadTask, task.id)
+        assert stored.status == "failed"
+        assert stored.retry_count == 0
+        assert "NotFoundError" in stored.error
+        assert "404" in stored.error
+
+
 def test_retry_exhaustion_fails_task(env):
     settings, session_factory = env
     settings = Settings(
@@ -381,6 +400,20 @@ def test_download_api_flow(env):
         == 404
     )
     assert client.post("/api/v1/downloads", json={}).status_code == 422
+
+    # Ignoring a failed task is idempotent; non-failed tasks are rejected.
+    with session_factory() as session:
+        failed = DownloadTask(paper_id=paper_id, status="failed", error="HTTP 404")
+        pending = DownloadTask(paper_id=paper_id, status="pending")
+        session.add_all([failed, pending])
+        session.commit()
+        failed_id, pending_id = failed.id, pending.id
+    ignored = client.post(f"/api/v1/tasks/{failed_id}/ignore")
+    assert ignored.status_code == 200
+    assert ignored.json()["status"] == "ignored"
+    assert client.post(f"/api/v1/tasks/{failed_id}/ignore").json()["status"] == "ignored"
+    assert client.post(f"/api/v1/tasks/{pending_id}/ignore").status_code == 409
+    assert client.post("/api/v1/tasks/999999/ignore").status_code == 404
 
     sources = client.get("/api/v1/sources").json()["sources"]
     by_name = {row["name"]: row for row in sources}

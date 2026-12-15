@@ -35,6 +35,12 @@ class DownloadError(Exception):
     permanent = False
 
 
+class NotFoundError(DownloadError):
+    """Upstream returned 404: retrying the same URL cannot succeed."""
+
+    permanent = True
+
+
 class NoOpenAccessUrl(DownloadError):
     permanent = True
 
@@ -94,6 +100,8 @@ async def fetch_to_file(
                         )
                     current = urljoin(current, location)
                     continue
+                if response.status_code == 404:
+                    raise NotFoundError(f"HTTP 404 fetching {current}")
                 if response.status_code != 200:
                     raise DownloadError(
                         f"HTTP {response.status_code} fetching {current}"
@@ -236,6 +244,7 @@ __all__ = [
     "DownloadService",
     "InvalidPdfError",
     "NoOpenAccessUrl",
+    "NotFoundError",
     "OversizeError",
     "SSRFError",
     "fetch_to_file",

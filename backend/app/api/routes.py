@@ -233,6 +233,30 @@ async def create_batch_download(request: Request, body: BatchDownloadRequest):
     }
 
 
+@router.post("/tasks/{task_id}/ignore")
+def ignore_task(request: Request, task_id: int):
+    """Mark a failed task as ignored so it is no longer treated as active work."""
+    session_factory = request.app.state.session_factory
+    with session_factory() as session:
+        task = session.get(DownloadTask, task_id)
+        if task is None:
+            raise HTTPException(status_code=404, detail=f"task {task_id} not found")
+        if task.status == "ignored":
+            return _task_dict(task)
+        if task.status != "failed":
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"only failed tasks can be ignored; task {task_id} is {task.status}"
+                ),
+            )
+        task.status = "ignored"
+        task.next_attempt_at = None
+        session.commit()
+        session.refresh(task)
+        return _task_dict(task)
+
+
 @router.get("/tasks/{task_id}")
 async def get_task(request: Request, task_id: int):
     with request.app.state.session_factory() as session:

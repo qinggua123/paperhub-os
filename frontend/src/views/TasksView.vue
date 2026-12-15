@@ -51,16 +51,27 @@ function remove(taskId) {
 
 function clearFinished() {
   for (const row of rows.value) {
-    if (!row.task || ["done", "failed"].includes(row.task.status)) {
+    if (!row.task || ["done", "failed", "ignored"].includes(row.task.status)) {
       forgetTask(row.taskId);
     }
   }
   load();
 }
 
+async function ignore(row) {
+  if (!row.task || row.task.status !== "failed") return;
+  error.value = "";
+  try {
+    row.task = await api.ignoreTask(row.taskId);
+  } catch (err) {
+    error.value = err.detail || err.message;
+  }
+}
+
 function statusClass(status) {
   if (status === "done") return "ok";
   if (status === "failed") return "bad";
+  if (status === "ignored") return "warn";
   return "warn";
 }
 
@@ -139,6 +150,13 @@ onBeforeUnmount(() => {
           >
             下载 PDF
           </a>
+          <button
+            v-if="row.task && row.task.status === 'failed'"
+            class="secondary"
+            @click="ignore(row)"
+          >
+            忽略
+          </button>
           <button class="secondary" @click="remove(row.taskId)">移除</button>
         </td>
       </tr>
