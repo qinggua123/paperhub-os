@@ -96,7 +96,7 @@ bash scripts/smoke_test.sh http://127.0.0.1:18475
 
 | Job | 结果 | 内容 |
 | --- | --- | --- |
-| `backend-tests` | success | Python 3.12 安装依赖，`pytest -q` 70 项通过 |
+| `backend-tests` | success | Python 3.12 安装依赖，`pytest -q` 71 项通过 |
 | `frontend-build` | success | Node 24 `npm ci` + `npm run build` |
 | `integration-and-publish` | success | Compose 构建镜像 → 启动 api/worker → API 健康 → smoke 5/5 → 校验前端 JS 资源 → 推送 GHCR |
 
