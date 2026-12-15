@@ -43,7 +43,7 @@ cd backend
 
 ## 前端
 
-需要 Node 20 以上。生产构建后由后端直接托管，打开 `http://127.0.0.1:18475/` 即是界面：
+需要 Node 20 以上。生产构建后由后端直接托管；当前部署在 API 前增加了 Caddy HTTPS + Basic Auth 反向代理，浏览器访问 `https://43.166.134.9:18475/`（自签证书需确认一次安全提示，账号密码见服务器 `AUTH-CREDENTIALS.txt`）。本地直连 API 仍为 `127.0.0.1:18476`：
 
 ```bash
 cd frontend
@@ -96,19 +96,82 @@ cd paperhub-os
 cp .env.example .env        # 首次配置
 docker compose pull
 docker compose up -d --no-build
-bash scripts/smoke_test.sh http://127.0.0.1:18475
+bash scripts/smoke_test.sh http://127.0.0.1:18476
 ```
 
-> 说明：GitHub Pages 只能托管静态文件，无法运行 FastAPI + SQLite + 下载 Worker，因此运行环境仍在服务器上；GitHub 负责源码、CI 测试验证与容器镜像构建发布（GHCR）。本仓库的 compose 默认只绑定 `127.0.0.1:18475`，通过 SSH 隧道访问。
+> 说明：GitHub Pages 只能托管静态文件，无法运行 FastAPI + SQLite + 下载 Worker，因此运行环境仍在服务器上；GitHub 负责源码、CI 测试验证与容器镜像构建发布（GHCR）。当前生产形态：Caddy 在 `0.0.0.0:18475` 提供 HTTPS + Basic Auth，API 仅绑定 `127.0.0.1:18476`。
 
 
-## 公网访问
+## 公网访问（HTTPS + Basic Auth）
 
-当前服务器实例的公网访问地址为 `http://43.166.134.9:18475/`（云安全组放行 TCP 18475，服务器 `.env` 设置 `APP_BIND=0.0.0.0`）。仓库默认仍为 `127.0.0.1:18475`，需要公网访问时在部署机的 `.env` 中设置：
+当前服务器实例地址：**https://43.166.134.9:18475/**
+
+- 前面由 Caddy 反向代理提供 HTTPS（自签证书，首次打开浏览器需点击“继续访问”）+ HTTP Basic Auth
+- API 只绑定 `127.0.0.1:18476`，不直接对外
+- 账号密码由 `bash scripts/setup-auth.sh [用户名] [密码]` 生成并写入 `.env`（bcrypt 哈希）和服务器本地 `AUTH-CREDENTIALS.txt`（600 权限，不入库）
+- 证书位于 `proxy/certs/`（不入库）；重新生成证书可删除该目录后重跑 `setup-auth.sh`
+- 云安全组仅需放行 TCP 18475；建议来源限制为使用者的公网 IP/32
+- 若需要浏览器完全信任的 HTTPS，需要绑定域名并在安全组放行 80/443，再把 `proxy/Caddyfile` 换成 Caddy 自动 HTTPS 配置
+
+首次部署：
+
+```bash
+cp .env.example .env
+bash scripts/setup-auth.sh paperhub '你的强密码'
+docker compose up -d --build
+```
+
+验证：
+
+```bash
+curl -k https://127.0.0.1:18475/health                 # 无认证 -> 401
+curl -k -u paperhub:'你的强密码' https://127.0.0.1:18475/health  # -> 200
+bash scripts/smoke_test.sh http://127.0.0.1:18476      # 内部 API 冒烟 5/5
+```
+
+## 数据源配置
+
+在 `.env` 中设置后执行 `docker compose up -d`，再查看 `/api/v1/sources`：
+
+| 变量 | 说明 |
+| --- | --- |
+| `ENABLE_ARXIV=true` | arXiv 检索（无需 key） |
+| `ENABLE_CROSSREF=true` | Crossref 检索与 DOI 解析（无需 key） |
+| `CONTACT_EMAIL=you@example.com` | 真实联系邮箱；同时启用 Unpaywall 开放版本识别并进入 Crossref polite pool |
+| `ENABLE_UNPAYWALL=true` | 是否启用 Unpaywall；未配置 `CONTACT_EMAIL` 时仍显示 disabled |
+| `OPENALEX_API_KEY=` | 预留，当前适配器未实现（即使填 key 也显示 not_implemented） |
+| `SEMANTIC_SCHOLAR_API_KEY=` | 预留，当前适配器未实现 |
+| `ENABLE_PAPERDL=true` | Paperdl 槽位开关；未安装 paperdl 时如实显示 disabled |
+| `ENABLE_AI=false` | 暂不启用 AI 功能 |
+
+状态含义：`ready` 已接通；`disabled` 未启用/缺少配置；`not_implemented` 槽位预留未接线。这些状态由后端如实返回，不是假装接通。
+
+## 自动采集（定时检索 + 自动下载）
+
+服务器已启用 `paperhub-autocollect.timer`（每 6 小时）调用 `scripts/auto_collect.py`：
+
+1. 按 `AUTO_COLLECT_QUERIES` 关键词调用检索 API（默认只查 arXiv 最近 `AUTO_COLLECT_DAYS=30` 天，`submittedDate` 窗口）
+2. 过滤有开放 PDF 的论文并跳过 `.state/auto-collect.json` 中已尝试过的论文
+3. 调用 `POST /api/v1/downloads/batch` 建下载任务，Worker 随后自动下载 PDF
+
+关键 `.env` 配置：
 
 ```dotenv
-APP_BIND=0.0.0.0
-APP_PORT=18475
+AUTO_COLLECT_ENABLED=true
+AUTO_COLLECT_QUERIES=transformer,retrieval augmented generation
+AUTO_COLLECT_LIMIT_PER_QUERY=3
+AUTO_COLLECT_MAX_PER_RUN=5
+AUTO_COLLECT_SOURCE=arxiv
+AUTO_COLLECT_DAYS=30
 ```
 
-注意：V1 无登录鉴权，务必在云安全组限制来源 IP；面向多人公网使用前应增加反向代理、Basic Auth 与 HTTPS。
+手动触发/查看：
+
+```bash
+python3 scripts/auto_collect.py --dry-run        # 只列候选，不建任务
+systemctl start paperhub-autocollect.service     # 立即执行一次
+journalctl -u paperhub-autocollect.service -n 50 --no-pager
+systemctl list-timers paperhub-autocollect.timer --no-pager
+```
+
+安装/重装定时器：`bash scripts/install-autocollect-timer.sh`（需 root/systemd）。修改周期可编辑 `/etc/systemd/system/paperhub-autocollect.timer` 后 `systemctl daemon-reload && systemctl restart paperhub-autocollect.timer`。

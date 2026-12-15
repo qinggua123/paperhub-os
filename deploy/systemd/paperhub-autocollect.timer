@@ -1,0 +1,12 @@
+[Unit]
+Description=Run PaperHub OS auto collect every 6 hours
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=6h
+AccuracySec=1min
+Persistent=true
+Unit=paperhub-autocollect.service
+
+[Install]
+WantedBy=timers.target

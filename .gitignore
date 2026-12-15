@@ -12,3 +12,6 @@ backend/data/
 
 frontend/node_modules/
 frontend/dist/
+proxy/certs/
+AUTH-CREDENTIALS.txt
+.state/

@@ -16,3 +16,8 @@ DEPLOY.md
 README.md
 .github
 DEPLOY-VERIFICATION.md
+proxy
+deploy
+.state
+AUTH-CREDENTIALS.txt
+scripts

@@ -1,0 +1,27 @@
+# PaperHub OS HTTPS reverse proxy with HTTP Basic Auth.
+# Certificates are mounted at /certs (self-signed by scripts/setup-auth.sh).
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:18475 {
+	tls /certs/cert.pem /certs/key.pem
+
+	encode gzip
+
+	basic_auth {
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+	}
+
+	reverse_proxy api:8000 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {remote_host}
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

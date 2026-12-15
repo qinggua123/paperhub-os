@@ -1,8 +1,11 @@
-# PaperHub OS 部署编排：api 与 worker 共用同一镜像，数据在命名卷里。
+# PaperHub OS 部署编排：api + worker + Caddy HTTPS/BasicAuth 反向代理。
 # 用法见 DEPLOY.md。真实配置放同目录 .env（从 .env.example 复制），不入库。
 #
-# 资源限额按 2核4G 预算（SPEC 第八节）：api 512MB、worker 1024MB，
-# CPU 合计 1.5 核，给系统与 Docker 留余量。部署后用 docker stats 实测。
+# 资源限额按 2核4G 预算：api 512MB、worker 1024MB、caddy 128MB，
+# CPU 合计 1.75 核，给系统与 Docker 留余量。
+#
+# 公网入口是 Caddy：${APP_BIND:-127.0.0.1}:${APP_PORT:-18475} -> 容器 18475（HTTPS + Basic Auth）。
+# API 只绑定本机 ${API_BIND:-127.0.0.1}:${API_PORT:-18476}，供本机/自动化脚本使用。
 
 services:
   api:
@@ -17,8 +20,7 @@ services:
       PDF_DIR: /app/data/pdf
       FRONTEND_DIST: /app/frontend/dist
     ports:
-      # 默认仅绑定回环；公网访问可在 .env 设置 APP_BIND=0.0.0.0，并配合安全组来源 IP 限制。
-      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-18475}:8000"
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-18476}:8000"
     volumes:
       - paperhub-data:/app/data
     deploy:
@@ -52,6 +54,27 @@ services:
           cpus: "1.00"
           memory: 1024M
 
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2.11.4-alpine@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # 对外入口：HTTPS + Basic Auth。默认回环；公网访问在 .env 设置 APP_BIND=0.0.0.0。
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-18475}:18475"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./proxy/certs:/certs:ro
+      - caddy-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
 volumes:
   paperhub-data:
     name: paperhub-data
+  caddy-data:

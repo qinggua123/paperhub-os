@@ -142,3 +142,59 @@ docker compose up -d --no-build
   - `bash scripts/smoke_test.sh http://43.166.134.9:18475` → **5/5 PASS**
 - 外部节点验证（check-host.net，3 个节点）：日本东京、哈萨克斯坦卡拉干达、塞尔维亚贝尔格莱德均返回 **HTTP 200 OK**，确认真实公网可达。
 - 安全提示：V1 没有登录鉴权，公网暴露时务必在安全组限制来源 IP；如需对公网开放多人使用，建议加 Nginx/Caddy 反向代理 + Basic Auth + HTTPS。
+
+## 10. HTTPS + Basic Auth、数据源与自动采集（2026-12-15）
+
+### 10.1 HTTPS 反向代理与访问认证
+
+- 入口：`https://43.166.134.9:18475/`（Caddy 2.11.4，HTTPS + HTTP Basic Auth）
+- 后端 API：仅绑定 `127.0.0.1:18476`，不再直接对外
+- 证书：自签 RSA 2048，SAN = `IP:43.166.134.9, IP:127.0.0.1, DNS:localhost`，位于 `proxy/certs/`（不入库）
+- 凭据：用户名 `paperhub`，bcrypt 哈希写入 `.env`；明文凭据仅保存在服务器 `AUTH-CREDENTIALS.txt`（chmod 600，不入库）
+- 验证结果：
+  - 无认证 `https://127.0.0.1:18475/health` → **401**
+  - 错误密码 → **401**
+  - 正确认证 → **200** `{"status":"ok",...}`
+  - 无认证 `/api/v1/sources` → **401**
+  - 明文 HTTP 访问 18475 → **400**（TLS 端口拒绝 HTTP）
+  - 公网 IP `https://43.166.134.9:18475/`（`curl -k -u ...`）→ **200**
+  - 内部 API `http://127.0.0.1:18476/health` → 200，smoke **5/5 PASS**
+- 浏览器首次访问因自签证书需确认一次安全例外；如需受信任证书需域名 + 放行 80/443 并使用 ACME。
+- 云安全组只需放行 TCP 18475；建议限制来源 IP/32。
+
+### 10.2 数据源状态设置
+
+通过 `.env` 配置并 `docker compose up -d` 重启，`GET /api/v1/sources` 查看。当前实测状态：
+
+| 数据源 | 状态 | 说明 |
+| --- | --- | --- |
+| arxiv | ready | 无需 key |
+| crossref | ready | 未配 `CONTACT_EMAIL`，使用 public pool |
+| unpaywall | disabled | 未配置真实 `CONTACT_EMAIL`（按设计禁用） |
+| paperdl | disabled | 未安装，槽位预留 |
+| openalex | disabled | `ENABLE_OPENALEX=false` 且适配器待实现 |
+| semantic_scholar | not_implemented | 未配置 key 且适配器待实现 |
+
+配置真实 `CONTACT_EMAIL` 后可启用 Unpaywall 并进入 Crossref polite pool；`ENABLE_*`/`OPENALEX_API_KEY`/`SEMANTIC_SCHOLAR_API_KEY` 均在 `.env` 中设置。
+
+### 10.3 自动采集与下载
+
+- 脚本：`scripts/auto_collect.py`（标准库实现，无额外依赖）
+- 调度：`paperhub-autocollect.timer`（systemd，已 **enabled**，每 6 小时执行一次）
+- 配置：`AUTO_COLLECT_ENABLED=true`、`AUTO_COLLECT_QUERIES=transformer,retrieval augmented generation`、`AUTO_COLLECT_LIMIT_PER_QUERY=3`、`AUTO_COLLECT_MAX_PER_RUN=5`、`AUTO_COLLECT_SOURCE=arxiv`、`AUTO_COLLECT_DAYS=30`
+- 逻辑：按关键词 + arXiv `submittedDate` 最近 30 天窗口检索 → 过滤有开放 PDF 的论文 → 跳过 `.state/auto-collect.json` 已尝试论文 → 调 `POST /api/v1/downloads/batch` 建任务 → Worker 自动下载
+- 实测：
+  - 手动 dry-run 正常列出候选（不做任何写入）
+  - 手动真实运行创建任务 #22、#23；随后 systemd 触发创建任务 #24–#28
+  - 任务 #22–#28 全部 `done`，PDF 文件数由 22 增至 **27**，数据卷约 112 MB
+  - `systemctl list-timers paperhub-autocollect.timer` 显示下次运行约 6 小时后
+- 日志：`journalctl -u paperhub-autocollect.service -n 50 --no-pager`
+- 手动触发：`systemctl start paperhub-autocollect.service`
+
+### 10.4 容器资源
+
+| 容器 | CPU 空闲 | 内存 / 限制 | 占比 |
+| --- | --- | --- | --- |
+| api | ~0.2% | ~70 MiB / 512 MiB | 13.7% |
+| worker | ~0% | ~84 MiB / 1024 MiB | 8.2% |
+| caddy | 0% | ~11.6 MiB / 128 MiB | 9.0% |

@@ -12,6 +12,10 @@ cd "$repo_root/.."
 tar czf "$out" \
   --exclude='paperhub-os/.git' \
   --exclude='paperhub-os/.env' \
+  --exclude='paperhub-os/proxy/certs' \
+  --exclude='paperhub-os/AUTH-CREDENTIALS.txt' \
+  --exclude='paperhub-os/.state' \
+  --exclude='paperhub-os/.github' \
   --exclude='paperhub-os/.pytest_cache' \
   --exclude='paperhub-os/backend/.venv' \
   --exclude='paperhub-os/backend/.pytest_cache' \

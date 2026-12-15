@@ -2,7 +2,7 @@
 
 把部署包上传到服务器，解压、配 `.env`、一条命令构建启动，然后按第 5 节清单逐项打勾验证。
 
-> 2026-12-14 更新：部署包已在本服务器完成 `docker compose up -d --build` 实测，并修复了归档权限导致的非 root 读取失败（Dockerfile `COPY --chown`）。实测结果与剩余注意事项见同目录 `DEPLOY-VERIFICATION.md`。当前 `docker-compose.yml` 默认只绑定 `127.0.0.1:18475`，通过 SSH 隧道访问；公网暴露做法见第 6 节。
+> 2026-12-15 更新：当前生产形态为 **Caddy HTTPS + HTTP Basic Auth 反向代理（公网 18475）→ FastAPI（仅本机 18476）**。首次部署先执行 `bash scripts/setup-auth.sh [用户名] [密码]` 生成自签证书与 bcrypt 口令哈希，再 `docker compose up -d --build`。Nginx/Caddy 配置见 `proxy/Caddyfile`，自动采集见 `scripts/auto_collect.py` 与 `deploy/systemd/`。实测记录见 `DEPLOY-VERIFICATION.md`。
 
 ## 1. 服务器准备
 
@@ -71,17 +71,17 @@ docker compose logs -f api worker   # Ctrl+C 退出看日志，不停服务
 把下面命令里的 18475 换成你的 `APP_PORT`。也可以先跑冒烟脚本覆盖前四项：
 
 ```bash
-bash scripts/smoke_test.sh http://127.0.0.1:18475
+bash scripts/smoke_test.sh http://127.0.0.1:18476
 ```
 
-- [ ] 健康检查：`curl http://127.0.0.1:18475/health` 返回 `{"status":"ok",...}`
-- [ ] 打开页面：当前默认仅绑定本机，先建 SSH 隧道（见第 6 节）后浏览器访问 `http://127.0.0.1:18475/`，看到 PaperHub OS 四个视图（检索、论文库、下载任务、数据源）
-- [ ] 数据源状态：`curl http://127.0.0.1:18475/api/v1/sources`。预期：arxiv、crossref 为 ready；unpaywall 未填邮箱时 disabled；paperdl disabled（槽位预留，见第 9 节）；openalex disabled（待 key）。这些 disabled 是设计状态，不是故障
-- [ ] 检索一篇：页面检索页搜 `attention transformer`，或 `curl 'http://127.0.0.1:18475/api/v1/search?q=attention+transformer&limit=5'`，返回真实论文列表
-- [ ] 建下载任务：页面上对一篇有开放 PDF 的论文点下载，或 `curl -X POST http://127.0.0.1:18475/api/v1/downloads -H 'Content-Type: application/json' -d '{"arxiv_id":"1706.03762"}'`，返回 202 与任务 id
-- [ ] Worker 处理：`docker compose logs worker` 能看到任务处理记录；`curl http://127.0.0.1:18475/api/v1/tasks/<任务id>` 状态最终变 `done` 并带 `file_id`
-- [ ] 取文件：页面下载任务视图点下载 PDF，或 `curl -o paper.pdf http://127.0.0.1:18475/api/v1/files/<file_id>`，文件能打开
-- [ ] 导出：论文库视图导出 BibTeX 与 CSV，或 `curl 'http://127.0.0.1:18475/api/v1/export?format=bibtex'`
+- [ ] 健康检查：`curl http://127.0.0.1:18476/health` 返回 `{"status":"ok",...}`；公网入口 `curl -k -u 用户名:密码 https://<服务器IP>:18475/health`
+- [ ] 打开页面：浏览器访问 `https://<服务器IP>:18475/`（自签证书确认例外），输入 Basic Auth 账号密码后看到 PaperHub OS 四个视图
+- [ ] 数据源状态：`curl http://127.0.0.1:18476/api/v1/sources`。预期：arxiv、crossref 为 ready；unpaywall 未填邮箱时 disabled；paperdl disabled（槽位预留，见第 9 节）；openalex disabled（待 key）。这些 disabled 是设计状态，不是故障
+- [ ] 检索一篇：页面检索页搜 `attention transformer`，或 `curl 'http://127.0.0.1:18476/api/v1/search?q=attention+transformer&limit=5'`，返回真实论文列表
+- [ ] 建下载任务：页面上对一篇有开放 PDF 的论文点下载，或 `curl -X POST http://127.0.0.1:18476/api/v1/downloads -H 'Content-Type: application/json' -d '{"arxiv_id":"1706.03762"}'`，返回 202 与任务 id
+- [ ] Worker 处理：`docker compose logs worker` 能看到任务处理记录；`curl http://127.0.0.1:18476/api/v1/tasks/<任务id>` 状态最终变 `done` 并带 `file_id`
+- [ ] 取文件：页面下载任务视图点下载 PDF，或 `curl -o paper.pdf http://127.0.0.1:18476/api/v1/files/<file_id>`，文件能打开
+- [ ] 导出：论文库视图导出 BibTeX 与 CSV，或 `curl 'http://127.0.0.1:18476/api/v1/export?format=bibtex'`
 - [ ] 数据持久化：`docker compose restart` 后刷新页面，论文库与任务还在
 - [ ] 资源占用：`docker stats --no-stream`，api 与 worker 内存应在限额内（512MB / 1024MB），整机持续低于 3.5GB
 
@@ -91,7 +91,7 @@ bash scripts/smoke_test.sh http://127.0.0.1:18475
 
 - **端口被占用**：`docker compose up` 报 bind 失败。改 `.env` 的 `APP_PORT` 换一个端口，再 `docker compose up -d`；云安全组同步放行新端口。
 - **页面打不开但 health 正常**：先查安全组是否放行端口；再 `curl http://127.0.0.1:<端口>/` 在服务器本机试，本机通、外网不通就是安全组或防火墙。
-- **访问方式**：当前 docker-compose.yml 默认只绑定回环：`127.0.0.1:${APP_PORT:-18475}:8000`。本地电脑执行 `ssh -N -L 127.0.0.1:18475:127.0.0.1:18475 <user>@<server>`，然后访问 `http://127.0.0.1:18475`。V1 没有登录鉴权；如需公网访问，把端口行改为 `"${APP_PORT:-18475}:8000"` 并放行安全组，风险自负。
+- **访问方式**：公网入口由 Caddy 提供 HTTPS + Basic Auth（`${APP_BIND:-127.0.0.1}:${APP_PORT:-18475}:18475`）；API 仅绑定 `127.0.0.1:${API_PORT:-18476}:8000`。公网访问时在 `.env` 设置 `APP_BIND=0.0.0.0`，云安全组放行 TCP 18475，并建议限制来源 IP；不再直接暴露 API 端口。
 - **权限错误**：容器以非 root 用户（uid 10001）运行，数据卷首次创建时自动带正确属主。若手动改过卷内容属主导致写不进，`docker compose down` 后用 `docker run --rm -v paperhub-data:/data alpine chown -R 10001:10001 /data` 修正再启动。
 - **arXiv 检索偶发失败**：arXiv API 对共享出口 IP 有限流（429），单源失败会降级并在响应里说明，稍后再试。服务器是独立 IP，一般比开发机稳定。
 - **任务一直 pending**：查 `docker compose ps` worker 是否 running、`docker compose logs worker` 有无报错。无开放地址的论文任务会变 failed 并写明原因，那是预期行为。
@@ -110,10 +110,41 @@ ghcr.io/qinggua123/paperhub-os:sha-<commit>
 ```bash
 docker compose pull
 docker compose up -d --no-build
-bash scripts/smoke_test.sh http://127.0.0.1:18475
+bash scripts/smoke_test.sh http://127.0.0.1:18476
 ```
 
 注意：GitHub Pages 无法运行本项目的 API/Worker/SQLite，故不使用 Pages。
+
+## 6.2 访问认证与 HTTPS（当前默认）
+
+```bash
+bash scripts/setup-auth.sh paperhub '你的强密码'
+docker compose up -d
+```
+
+- 生成 `proxy/certs/{cert,key}.pem`（自签，SAN 含公网 IP 与 localhost）与 `.env` 中的 `BASIC_AUTH_USER/BASIC_AUTH_HASH`
+- 账号密码保存在服务器 `AUTH-CREDENTIALS.txt`（600，不入库）
+- 无认证访问 `https://<服务器IP>:18475/health` 返回 401；带 Basic Auth 返回 200
+- 日志：`docker compose logs -f caddy`
+
+## 6.3 数据源状态配置
+
+在 `.env` 中设置并重启：`CONTACT_EMAIL`（真实邮箱，启用 Unpaywall 与 Crossref polite pool）、`ENABLE_ARXIV`、`ENABLE_CROSSREF`、`ENABLE_UNPAYWALL`、`ENABLE_OPENALEX`、`ENABLE_PAPERDL`、`OPENALEX_API_KEY`、`SEMANTIC_SCHOLAR_API_KEY`。查看状态：
+
+```bash
+curl http://127.0.0.1:18476/api/v1/sources
+```
+
+## 6.4 自动采集论文
+
+```bash
+python3 scripts/auto_collect.py --dry-run
+systemctl start paperhub-autocollect.service
+journalctl -u paperhub-autocollect.service -n 50 --no-pager
+bash scripts/install-autocollect-timer.sh   # 安装/重装每 6 小时 timer
+```
+
+配置项：`AUTO_COLLECT_ENABLED`、`AUTO_COLLECT_QUERIES`、`AUTO_COLLECT_LIMIT_PER_QUERY`、`AUTO_COLLECT_MAX_PER_RUN`、`AUTO_COLLECT_SOURCE=arxiv`、`AUTO_COLLECT_DAYS=30`。已尝试的论文记录在 `.state/auto-collect.json`，不会重复建任务。
 
 ## 7. 更新与回滚
 
@@ -159,4 +190,4 @@ docker compose up -d
 
 ## 10. 可选：HTTPS 与域名
 
-V1 不写死反代。需要域名加 HTTPS 时，在服务器上另起 Caddy 或 Nginx 反代到 `127.0.0.1:<APP_PORT>`，并把 compose 端口改为只绑本机（见第 6 节）。这属于部署环境选择，需要时另行立单。
+已内置 Caddy HTTPS 反向代理 + Basic Auth（见第 6.1/6.2 节与 `proxy/Caddyfile`）。默认使用自签证书；如需浏览器完全信任的证书，请绑定域名、放行 80/443 并改用 Caddy 自动 HTTPS（ACME），同时保留 Basic Auth。
