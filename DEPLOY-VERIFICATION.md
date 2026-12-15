@@ -1,6 +1,8 @@
 # PaperHub OS 部署验证记录
 
 > 2026-12-14 更新：对外端口已从 8000 改为 **18475**（容器内仍为 8000），`docker-compose.yml`、`.env.example`、CI 与冒烟脚本已同步；旧的 8000 端口已关闭。对应提交 `8f7af1b`，CI run `49267528216` success，GHCR 最新镜像 digest `sha256:add197817b49…`，服务器已拉取并以 `127.0.0.1:18475` 运行，smoke 5/5 通过。
+>
+> 2026-12-14 再次更新：新增 `APP_BIND` 配置（默认仍为 `127.0.0.1`）；服务器 `.env` 设为 `APP_BIND=0.0.0.0`，云安全组已放行 TCP 18475，现可通过公网地址 `http://43.166.134.9:18475/` 访问。V1 无鉴权，安全组来源已由用户配置限制。
 
 - 验证日期：2026-12-14
 - 部署包：`/home/ubuntu/data_sp/paperhub-os-deploy.tar.gz`
@@ -128,3 +130,15 @@ docker compose up -d --no-build
 ### 关于 GitHub Pages
 
 本项目是 FastAPI + SQLite + 常驻 Worker 的有状态服务，GitHub Pages 只能托管静态文件，无法运行后端与下载任务，因此没有使用 Pages。GitHub 侧承担源码托管、CI 测试验证（后端单测、前端构建、Compose 集成冒烟）以及 GHCR 镜像构建发布；实际运行实例由服务器拉取该镜像。
+
+## 9. 公网 IP 访问验证（2026-12-14）
+
+- 配置方式：compose 端口改为 `${APP_BIND:-127.0.0.1}:${APP_PORT:-18475}:8000`；服务器 `.env` 设置 `APP_BIND=0.0.0.0`、`APP_PORT=18475`，仓库默认仍保持回环绑定。
+- 云安全组：用户已在腾讯云安全组放行入站 TCP 18475。
+- 监听：`0.0.0.0:18475 -> 8000`；原 8000 端口关闭。
+- 服务器本机与公网地址验证：
+  - `GET http://43.166.134.9:18475/health` → 200 `{"status":"ok",...}`
+  - `GET http://43.166.134.9:18475/` → 200，标题 `PaperHub OS 论文资料收集`
+  - `bash scripts/smoke_test.sh http://43.166.134.9:18475` → **5/5 PASS**
+- 外部节点验证（check-host.net，3 个节点）：日本东京、哈萨克斯坦卡拉干达、塞尔维亚贝尔格莱德均返回 **HTTP 200 OK**，确认真实公网可达。
+- 安全提示：V1 没有登录鉴权，公网暴露时务必在安全组限制来源 IP；如需对公网开放多人使用，建议加 Nginx/Caddy 反向代理 + Basic Auth + HTTPS。

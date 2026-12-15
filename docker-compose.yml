@@ -17,8 +17,8 @@ services:
       PDF_DIR: /app/data/pdf
       FRONTEND_DIST: /app/frontend/dist
     ports:
-      # 仅绑定回环，通过 SSH 隧道访问；如需公网访问请自行改为 "0.0.0.0:${APP_PORT:-18475}:8000" 并评估鉴权风险。
-      - "127.0.0.1:${APP_PORT:-18475}:8000"
+      # 默认仅绑定回环；公网访问可在 .env 设置 APP_BIND=0.0.0.0，并配合安全组来源 IP 限制。
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-18475}:8000"
     volumes:
       - paperhub-data:/app/data
     deploy:
